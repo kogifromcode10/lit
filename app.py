@@ -6,7 +6,7 @@ import requests
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 
-from api.agent import ask_agent, ask_agent_with_evaluation
+from agent import ask_agent, ask_agent_with_evaluation
 
 
 API_URL = "https://api.ocr.space/parse/image"
