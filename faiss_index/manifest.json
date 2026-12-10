@@ -1,0 +1,10 @@
+{
+    "fingerprint": {
+        "csv_sha256": "9f985ccf9891433d7106e9442e97ace19949e991977e42df3c3a3c46bf942575",
+        "embedding_model": "models/gemini-embedding-001",
+        "chunk_max_chars": 1500,
+        "chunk_overlap": 150
+    },
+    "chunks_done": 183,
+    "chunks_total": 183
+}

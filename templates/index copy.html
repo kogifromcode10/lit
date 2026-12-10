@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Literature To En</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        #source { width: 100%; box-sizing: border-box; font: inherit; }
+        #result { white-space: pre-wrap; }
+        #evaluation table { border-collapse: collapse; margin: 0.5rem 0; }
+        #evaluation th, #evaluation td { padding: 0.25rem 0.75rem; text-align: left; border-bottom: 1px solid #ccc; }
+        #evaluation ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+    </style>
+</head>
+<body>
+    <h1>Literature To En</h1>
+
+    <label for="source">내용</label>
+    <textarea id="source" rows="12" placeholder="여기에 넣기"></textarea>
+
+    <button id="submit-btn" type="button">번역하기</button>
+
+    <h2>번역 결과</h2>
+    <p id="result">번역 시작</p>
+
+    <div id="evaluation"></div>
+
+    <script>
+        const SCORE_LABELS = {
+            meaning_fidelity: "의미 보존",
+            emotional_nuance: "정서 전달",
+            literary_expression: "문학적 표현",
+            english_naturalness: "영어 자연스러움"
+        };
+
+        const sourceEl = document.getElementById("source");
+        const resultEl = document.getElementById("result");
+        const evaluationEl = document.getElementById("evaluation");
+        const button = document.getElementById("submit-btn");
+
+        function el(tag, text) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function renderEvaluation(evaluation) {
+            evaluationEl.replaceChildren();
+
+            if (!evaluation) return;
+
+            if (evaluation.error) {
+                evaluationEl.append(el("p", "평가를 불러오지 못했습니다: " + evaluation.error));
+                return;
+            }
+
+            evaluationEl.append(el("h2", "번역 평가 (평균 " + evaluation.average_score + " / 5)"));
+
+            const table = el("table");
+            for (const [key, label] of Object.entries(SCORE_LABELS)) {
+                const row = el("tr");
+                row.append(el("th", label), el("td", evaluation.scores[key] + " / 5"));
+                table.append(row);
+            }
+            evaluationEl.append(table);
+
+            if (evaluation.overall_comment) {
+                evaluationEl.append(el("p", evaluation.overall_comment));
+            }
+
+            if (Array.isArray(evaluation.improvements) && evaluation.improvements.length) {
+                evaluationEl.append(el("p", "개선할 점"));
+                const list = el("ul");
+                evaluation.improvements.forEach(item => list.append(el("li", item)));
+                evaluationEl.append(list);
+            }
+        }
+        function setOCRText(text) {
+            sourceEl.value = text;
+            
+        }
+        
+        async function updateText() {
+            const text = sourceEl.value.trim();
+
+            if (!text) {
+                resultEl.textContent = "번역할 작품을 입력해 주세요.";
+                return;
+            }
+
+            button.disabled = true;
+            resultEl.textContent = "번역 중입니다. 최대 1분 정도 걸릴 수 있습니다.";
+            evaluationEl.replaceChildren();
+
+            try {
+                const response = await fetch("/get_reply_with_evaluation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ data: text })
+                });
+
+                // 서버 오류 시 JSON이 아닌 HTML이 올 수 있으므로 따로 처리한다.
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error("서버 응답을 읽지 못했습니다. (상태 코드 " + response.status + ")");
+                }
+
+                if (!response.ok) {
+                    throw new Error(result.error || "서버 오류 (상태 코드 " + response.status + ")");
+                }
+
+                resultEl.textContent = result.reply;
+                renderEvaluation(result.evaluation);
+            } catch (error) {
+                resultEl.textContent = "오류: " + error.message;
+                console.error("Error:", error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        button.addEventListener("click", updateText);
+        
+        async function receiveOCRText() {
+            while (true) {
+                try {
+                    const response = await fetch("/get_ocr_result");
+
+                    if (!response.ok) {
+                        throw new Error("OCR 서버 연결 실패");
+                    }
+
+                    const data = await response.json();
+
+                    if (data.text) {
+                        setOCRText(data.text);
+                    }
+                } catch (error) {
+                    console.error("OCR 수신 오류:", error);
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+        }
+
+        receiveOCRText();
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+:root {
+  --bg: #faf6ef;
+  --card: #fffdf8;
+  --text: #3b2f2f;
+  --accent: #8b3a3a;
+  --border: #e2d8c8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Noto Serif KR", serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px;
+}
+
+h1 { font-size: 2rem; margin-bottom: 24px; }
+
+#my-text {
+  width: 100%;
+  max-width: 640px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  white-space: pre-wrap;
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 640px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--card);
+  margin-bottom: 12px;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 58, 58, 0.15);
+}
+button {
+  padding: 4px 10px;       /* 기존 6px 12px에서 축소 */
+  border: none;
+  border-radius: 6px;      /* 크기에 맞춰 모서리도 살짝 축소 */
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.875rem;     /* 14px 정도 크기 (기존 1rem = 16px) */
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+}
+
+button:hover { opacity: 0.9; }
+button:active { transform: scale(0.97); }
+
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; }
+}

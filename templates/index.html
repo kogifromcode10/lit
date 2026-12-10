@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Literature To En</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Segoe UI", sans-serif;
+            background-color: #f5f6f8;
+            color: #1f2328;
+        }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 0.7rem 0.9rem;
+            gap: 0.65rem;
+        }
+
+        /* 상단 헤더 바 */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px solid #d8dee4;
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        #camera-status {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #57606a;
+        }
+
+        /* 가로 3단 레이아웃: 원문 내용 | 카메라 | 번역 내용 */
+        .three-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1.15fr;
+            gap: 0.8rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #d8dee4;
+            border-radius: 8px;
+            padding: 0.75rem;
+            min-height: 0;
+            gap: 0.55rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #24292f;
+        }
+
+        /* 1열: 원문 내용 */
+        #source {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            resize: none;
+            padding: 0.65rem;
+            font: inherit;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            overflow-y: auto;
+        }
+
+        #source:focus {
+            outline: none;
+            border-color: #0969da;
+        }
+
+        /* 2열: 카메라 */
+        .camera-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .camera-preview-wrap {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111315;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #camera-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+            background: #000;
+        }
+
+        .camera-placeholder {
+            font-size: 0.88rem;
+            color: #9da7b3;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        /* 공통 버튼 스타일 */
+        button {
+            padding: 0.42rem 0.78rem;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: #f6f8fa;
+            color: #24292f;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: #eaeef2;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        #submit-btn {
+            width: 100%;
+            padding: 0.58rem;
+            background: #1f6feb;
+            border-color: #1f6feb;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        #submit-btn:hover:not(:disabled) {
+            background: #1a5cc8;
+        }
+
+        /* 3열: 번역 내용 */
+        #result {
+            margin: 0;
+            flex: 1;
+            min-height: 0;
+            padding: 0.7rem 0.8rem;
+            background: #f8f9fa;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <h1>Literature To En</h1>
+            <p id="camera-status">카메라가 꺼져 있습니다.</p>
+        </header>
+
+        <main class="three-col-grid">
+            <!-- 1. 원문 내용 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <label class="panel-title" for="source">원문 내용</label>
+                </div>
+                <textarea id="source" placeholder="번역할 한국어 문학 작품을 입력하거나 가운데 카메라로 촬영하세요."></textarea>
+                <button id="submit-btn" type="button">번역하기</button>
+            </section>
+
+            <!-- 2. 카메라 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">카메라</h2>
+                    <div class="camera-controls">
+                        <button id="toggle-cam-btn" type="button">카메라 켜기</button>
+                        <button id="capture-ocr-btn" type="button" disabled>촬영 및 OCR</button>
+                    </div>
+                </div>
+                <div class="camera-preview-wrap">
+                    <span id="camera-placeholder" class="camera-placeholder">카메라 미리보기가 여기에 표시됩니다.</span>
+                    <video id="camera-video" autoplay playsinline muted></video>
+                </div>
+                <canvas id="camera-canvas" style="display: none;"></canvas>
+            </section>
+
+            <!-- 3. 번역 내용 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">번역 내용</h2>
+                </div>
+                <p id="result">번역 대기 중입니다.</p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+
+        const sourceEl = document.getElementById("source");
+        const resultEl = document.getElementById("result");
+        const button = document.getElementById("submit-btn");
+
+        const toggleCamBtn = document.getElementById("toggle-cam-btn");
+        const captureOcrBtn = document.getElementById("capture-ocr-btn");
+        const videoEl = document.getElementById("camera-video");
+        const placeholderEl = document.getElementById("camera-placeholder");
+        const canvasEl = document.getElementById("camera-canvas");
+        const cameraStatusEl = document.getElementById("camera-status");
+
+        let mediaStream = null;
+
+        function setOCRText(text) {
+            sourceEl.value = text;
+        }
+
+        async function startCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                cameraStatusEl.textContent = "이 환경에서는 카메라 접근을 지원하지 않습니다.";
+                return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" },
+                    audio: false
+                });
+                videoEl.srcObject = mediaStream;
+                placeholderEl.style.display = "none";
+                videoEl.style.display = "block";
+                toggleCamBtn.textContent = "카메라 끄기";
+                captureOcrBtn.disabled = false;
+                cameraStatusEl.textContent = "카메라 활성 중 · '촬영 및 OCR'을 누르세요.";
+            } catch (err) {
+                cameraStatusEl.textContent = "카메라를 열 수 없습니다: " + err.message;
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            videoEl.srcObject = null;
+            videoEl.style.display = "none";
+            placeholderEl.style.display = "block";
+            toggleCamBtn.textContent = "카메라 켜기";
+            captureOcrBtn.disabled = true;
+            cameraStatusEl.textContent = "카메라가 꺼져 있습니다.";
+        }
+
+        toggleCamBtn.addEventListener("click", () => {
+            if (mediaStream) {
+                stopCamera();
+            } else {
+                startCamera();
+            }
+        });
+
+        captureOcrBtn.addEventListener("click", async () => {
+            if (!mediaStream || !videoEl.videoWidth || !videoEl.videoHeight) {
+                cameraStatusEl.textContent = "아직 카메라 영상이 준비되지 않았습니다.";
+                return;
+            }
+
+            canvasEl.width = videoEl.videoWidth;
+            canvasEl.height = videoEl.videoHeight;
+            const ctx = canvasEl.getContext("2d");
+            ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+            captureOcrBtn.disabled = true;
+            cameraStatusEl.textContent = "OCR 인식 중입니다...";
+
+            canvasEl.toBlob(async (blob) => {
+                if (!blob) {
+                    cameraStatusEl.textContent = "이미지 캡처에 실패했습니다.";
+                    captureOcrBtn.disabled = false;
+                    return;
+                }
+
+                try {
+                    const formData = new FormData();
+                    formData.append("image", blob, "frame.jpg");
+
+                    const response = await fetch("/ocr_image", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    let data;
+                    try {
+                        data = await response.json();
+                    } catch {
+                        throw new Error("OCR 서버 응답을 읽지 못했습니다. (상태 코드 " + response.status + ")");
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "OCR 오류 (상태 코드 " + response.status + ")");
+                    }
+
+                    if (data.text) {
+                        setOCRText(data.text);
+                        cameraStatusEl.textContent = "OCR 텍스트가 원문 내용에 반영되었습니다.";
+                    } else {
+                        cameraStatusEl.textContent = "인식된 글자가 없습니다.";
+                    }
+                } catch (err) {
+                    cameraStatusEl.textContent = "OCR 오류: " + err.message;
+                } finally {
+                    captureOcrBtn.disabled = !mediaStream;
+                }
+            }, "image/jpeg", 0.9);
+        });
+
+        window.addEventListener("beforeunload", stopCamera);
+
+        async function updateText() {
+            const text = sourceEl.value.trim();
+
+            if (!text) {
+                resultEl.textContent = "번역할 작품을 입력해 주세요.";
+                return;
+            }
+
+            button.disabled = true;
+            resultEl.textContent = "번역 중입니다. 최대 1분 정도 걸릴 수 있습니다.";
+
+            try {
+                const response = await fetch("/get_reply_with_evaluation", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        data: text
+    })
+});
+
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error("서버 응답을 읽지 못했습니다. (상태 코드 " + response.status + ")");
+                }
+
+                if (!response.ok) {
+                    throw new Error(result.error || "서버 오류 (상태 코드 " + response.status + ")");
+                }
+
+                resultEl.textContent = result.reply;
+            } catch (error) {
+                resultEl.textContent = "오류: " + error.message;
+                console.error("Error:", error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        button.addEventListener("click", updateText);
+    </script>
+</body>
+</html>

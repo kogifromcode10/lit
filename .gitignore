@@ -1,0 +1,68 @@
+
+# 환경변수 및 API 키
+.env
+.env.*
+!.env.example
+
+# Python 캐시
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 가상환경
+venv/
+.venv/
+env/
+ENV/
+
+# Python 패키지 및 빌드
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# 로그
+*.log
+logs/
+
+# 데이터베이스
+*.db
+*.sqlite
+*.sqlite3
+
+# FAISS 벡터 데이터베이스
+faiss_index/
+vectorstore/
+vector_store/
+
+# 업로드 이미지 및 임시 파일
+uploads/
+temp/
+tmp/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE 및 편집기
+.vscode/
+.idea/
+*.suo
+*.user
+
+# 운영체제
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 테스트 및 커버리지
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 배포 관련
+.vercel/
