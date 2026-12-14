@@ -886,68 +886,6 @@ def translate_literature(data):
 
 # 🤖 평가 시스템
 
-EVALUATION_PROMPT = """
-
-너는 한국 문학의 영어 번역을 평가하는 전문 평가자다.
-
-다음 한국어 원문과 영어 번역문을 비교하라.
-
-[한국어 원문]
-
-{original}
-
-[영어 번역문]
-
-{translation}
-
-다음 네 가지 기준을 각각 1~5점으로 평가하라.
-
-1. meaning_fidelity
-원문의 의미, 사건, 문맥이 얼마나 정확하게 보존되었는가?
-
-2. emotional_nuance
-한국어 특유의 정서와 화자의 태도가 얼마나 잘 전달되었는가?
-
-3. literary_expression
-은유, 상징, 이미지, 반복, 리듬과 문학적 효과가
-얼마나 잘 보존되었는가?
-
-4. english_naturalness
-영어 문장이 얼마나 자연스럽고 유창한가?
-
-평가 규칙:
-
-- 1점: 매우 부족함
-- 2점: 부족함
-- 3점: 보통
-- 4점: 우수함
-- 5점: 매우 우수함
-
-원문에 없는 감정을 추가했다면 의미 및 정서 보존 점수에
-반영하라.
-
-단순히 직역과 다르다는 이유로 감점하지 마라.
-의미와 문학적 효과가 유지되는 의역은 인정하라.
-
-반드시 아래 JSON 형식으로만 응답하라.
-
-{
-    "meaning_fidelity": 4,
-    "emotional_nuance": 4,
-    "literary_expression": 4,
-    "english_naturalness": 4,
-    "overall_comment": "전체 평가",
-    "improvements": [
-        "개선점 1",
-        "개선점 2"
-    ]
-}
-
-점수는 정수로 작성하라.
-
-"""
-
-
 def evaluate_translation(original, translation):
     prompt = (
         EVALUATION_PROMPT
